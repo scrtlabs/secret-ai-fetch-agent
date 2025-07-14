@@ -1,310 +1,214 @@
-# Medical Prediction Agent
+# SecretAI Medical Prediction Agent
 
-A comprehensive medical prediction agent system built with the uAgents framework. This system processes medical images through an external API and returns PDF analysis reports.
-
-## Architecture
-
-### Components
-
-1. **Medical Models** (`medical_models.py`)
-   - `MedicalPredictionRequest`: Request model with image data
-   - `MedicalPredictionResponse`: Response model with PDF report
-   - `HealthRequest`/`HealthResponse`: Health check models
-
-2. **Medical Agent** (`medical_agent.py`)
-   - Handles medical prediction requests
-   - Forwards images to external API
-   - Implements health checks and rate limiting
-   - Comprehensive error handling and logging
-
-3. **Medical Client** (`medical_client.py`)
-   - Command-line client for sending requests
-   - File validation and encoding
-   - PDF report saving
-   - Health check capabilities
+A medical prediction agent system built with the uAgents framework that integrates with SecretAI's confidential computing platform for privacy-preserving medical image analysis. The system processes medical images (breast density analysis) and returns PDF diagnostic reports through secure, encrypted execution.
 
 ## Features
 
-- **Robust Error Handling**: Comprehensive exception handling with custom error types
-- **Rate Limiting**: Built-in quota management to prevent API abuse
-- **Health Monitoring**: Health check endpoints for system monitoring
-- **File Management**: Automatic cleanup of temporary files
-- **Logging**: Detailed logging for debugging and monitoring
-- **Security**: Secure handling of API tokens and file processing
-- **Async Operations**: Full async/await support for better performance
+- **Confidential Computing**: Privacy-preserving medical analysis using SecretAI's secure platform
+- **Event-Driven Architecture**: Built on uAgents framework for scalable agent communication
+- **Rate Limiting**: Built-in quota management (10 requests/hour) to prevent API abuse
+- **Comprehensive Error Handling**: Custom exception types with detailed logging
+- **Multiple Client Interfaces**: Both programmatic and CLI interfaces available
+- **Async Operations**: Full async/await support for non-blocking operations
+- **Health Monitoring**: Built-in health check endpoints for system monitoring
+- **Automatic Cleanup**: Secure temporary file management with automatic cleanup
+- **Agent Inspector**: Integration with AgentVerse for monitoring and debugging
+
+## System Architecture
+
+The system consists of three main components:
+
+1. **Medical Agent** (`medical_agent.py`) - Server that processes requests
+2. **CLI Client** (`cli.py`) - Command-line interface for individual requests  
+3. **Batch Client** (`medical_client.py`) - Programmatic client for batch processing
+
+For detailed architecture diagrams, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Installation
 
-1. **Install Dependencies**:
+### Prerequisites
+- Python 3.13 or higher
+- Access to SecretAI API (API token required)
+
+### Setup
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd secret-ai-fetch-agent
+   ```
+
+2. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
+   # or using poetry
+   poetry install
    ```
 
-2. **Setup Environment**:
+3. **Create required directories**:
    ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
+   mkdir -p /tmp/medical_agent ./reports ./images
    ```
 
-3. **Create Directories**:
+4. **Configure environment variables**:
    ```bash
-   mkdir -p /tmp/medical_agent ./reports
+   export API_TOKEN="your-secretai-api-token"
+   export API_ENDPOINT="https://secretai-fetch.scrtlabs.com:23434/predict/breast-density"
+   export TEMP_DIR="/tmp/medical_agent"
    ```
 
-## Configuration
+## Quick Start
 
-### Environment Variables
-
-- `AGENT_SEED`: Unique seed for agent identity
-- `API_ENDPOINT`: External prediction API URL
-- `API_TOKEN`: Authorization token for API access
-- `PORT`: Agent listening port (default: 8000)
-- `TEMP_DIR`: Temporary file storage directory
-- `OUTPUT_DIR`: Directory for saving PDF reports
-- `TIMEOUT_SECONDS`: Request timeout (default: 300)
-
-## Usage
-
-### 1. Start the Agent
+### 1. Start the Medical Agent
 
 ```bash
 python medical_agent.py
 ```
 
-Output:
+**Expected Output:**
 ```
-2025-07-14 10:00:00 - medical_agent - INFO - Starting Medical Prediction Agent on port 8000
-2025-07-14 10:00:00 - medical_agent - INFO - Agent address: agent1qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-2025-07-14 10:00:00 - medical_agent - INFO - Initial health check: PASSED
+INFO:__main__:Starting Medical Prediction Agent on port 8000
+INFO:__main__:Agent address: agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx
+INFO:__main__:API endpoint: https://secretai-fetch.scrtlabs.com:23434/predict/breast-density
+INFO:__main__:Temp directory: /tmp/medical_agent
+INFO:__main__:Initial health check: PASSED
+INFO:     [Medical Prediction Agent]: Starting agent with address: agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx
+INFO:     [Medical Prediction Agent]: Agent inspector available at https://agentverse.ai/inspect/?uri=http%3A//127.0.0.1%3A8000&address=agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx
+INFO:     [Medical Prediction Agent]: Starting server on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     [Medical Prediction Agent]: Manifest published successfully: Medical Prediction Protocol
+INFO:     [Medical Prediction Agent]: Manifest published successfully: Health Protocol
+INFO:     [uagents.registration]: Registration on Almanac API successful
+INFO:     [uagents.registration]: Almanac contract registration is up to date!
 ```
 
-### 2. Send Prediction Requests
+### 2. Process Medical Images
 
-#### Basic Usage:
+#### Using CLI Interface (Recommended for single images)
+
 ```bash
-python medical_client.py path/to/image.jpg
+python cli.py images/sample_A1.jpg --agent-address agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx
 ```
 
-#### With Patient ID:
+**Expected Output:**
+```
+Processing image: images/sample_A1.jpg
+INFO:     [secretai-fetch-agent-cli]: Starting agent with address: agent1qf4h7lq9sn3ycmz7m4ednwctsv8gl4pv02zmkgzchwy87eft6uhjxrz549n
+WARNING:  [secretai-fetch-agent-cli]: No endpoints provided. Skipping registration: Agent won't be reachable.
+INFO:     [secretai-fetch-agent-cli]: Sending prediction request for: images/sample_A1.jpg
+INFO:     [secretai-fetch-agent-cli]: Agent inspector available at https://agentverse.ai/inspect/?uri=http%3A//127.0.0.1%3A8008&address=agent1qf4h7lq9sn3ycmz7m4ednwctsv8gl4pv02zmkgzchwy87eft6uhjxrz549n
+INFO:     [secretai-fetch-agent-cli]: Starting server on http://0.0.0.0:8008 (Press CTRL+C to quit)
+```
+
+#### Using Batch Client (For multiple images)
+
 ```bash
-python medical_client.py path/to/image.jpg --patient-id "PATIENT_001"
+python medical_client.py
 ```
 
-#### Custom Agent Address:
+## Usage Examples
+
+### CLI Client Commands
+
+#### Basic Usage
 ```bash
-python medical_client.py path/to/image.jpg --agent-address "agent1qxxxxxxxxxxxx"
+python cli.py path/to/medical_image.jpg --agent-address <agent_address>
 ```
 
-#### Health Check Only:
+#### With Patient ID
 ```bash
-python medical_client.py --health-check --agent-address "agent1qxxxxxxxxxxxx"
+python cli.py chest_xray.jpg --agent-address agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx --patient-id "PATIENT_001"
 ```
 
-#### Custom Output Directory:
+#### Custom Output Directory
 ```bash
-python medical_client.py path/to/image.jpg --output-dir ./my_reports
+python cli.py mammogram.png --agent-address agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx --output-dir ./medical_reports
 ```
 
-### 3. Example Output
-
-Successful prediction:
-```
-2025-07-14 10:05:00 - medical_client - INFO - Processing image: sample_image.jpg
-2025-07-14 10:05:00 - medical_client - INFO - Sending prediction request to agent1qxxxxxxxxxxxx
-2025-07-14 10:05:30 - medical_client - INFO - Prediction completed successfully!
-2025-07-14 10:05:30 - medical_client - INFO - Prediction ID: 12345678-1234-5678-9012-123456789abc
-2025-07-14 10:05:30 - medical_client - INFO - Report saved to: ./reports/sample_image_report_1721030730.pdf
+#### Health Check Only
+```bash
+python cli.py --health-check --agent-address agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx
 ```
 
-## API Integration
+#### With Custom Timeout
+```bash
+python cli.py large_image.jpg --agent-address agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx --timeout 600
+```
 
-### External API Call Flow
+### CLI Help
+```bash
+python cli.py --help
+```
 
-1. **Image Processing**:
-   - Base64 decode image data
-   - Create temporary file
-   - Validate file format and size
+## Configuration
 
-2. **API Request**:
-   ```bash
-   curl -X POST \
-     -H "Authorization: Bearer ${API_TOKEN}" \
-     -F "file=@temp_image.jpg" \
-     https://secretai-fetch.scrtlabs.com:23434/predict/breast-density
-   ```
+### Environment Variables
 
-3. **Response Handling**:
-   - Receive PDF report
-   - Encode to base64
-   - Clean up temporary files
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `AGENT_SEED` | Unique seed for agent identity | `medical-prediction-agent-2025` |
+| `AGENT_NAME` | Display name for the agent | `Medical Prediction Agent` |
+| `API_ENDPOINT` | SecretAI API endpoint | `https://secretai-fetch.scrtlabs.com:23434/predict/breast-density` |
+| `API_TOKEN` | Bearer token for API authentication | Required |
+| `PORT` | Agent listening port | `8000` |
+| `TEMP_DIR` | Temporary file storage directory | `/tmp/medical_agent` |
+| `OUTPUT_DIR` | Directory for saving PDF reports | `./reports` |
 
-### Error Handling
+### Supported File Formats
 
-The system handles various error scenarios:
+- **Images**: `.jpg`, `.jpeg`, `.png`
+- **Output**: PDF reports with medical analysis
 
-- **File Validation Errors**: Invalid format, size, or missing files
-- **API Errors**: Network issues, authentication failures, timeouts
-- **Processing Errors**: Encoding/decoding failures, disk space issues
-- **Rate Limiting**: Automatic quota management
+### Rate Limits
 
-## Monitoring and Health Checks
+- **Medical Prediction Protocol**: 10 requests per hour per client
+- **Health Check Protocol**: Unlimited
 
-### Health Check Endpoint
+## Sample Agent Logs
 
-The agent provides health monitoring through the `HealthRequest`/`HealthResponse` protocol:
+### Successful Request Processing
+```
+INFO:     [Medical Prediction Agent]: Received medical prediction request from agent1qf4h7lq9sn3ycmz7m4ednwctsv8gl4pv02zmkgzchwy87eft6uhjxrz549n
+INFO:     [Medical Prediction Agent]: Prediction ID: 844a437a-ed11-4e73-81fc-0fe4b2f81ef3
+INFO:     [Medical Prediction Agent]: Filename: sample_A1.jpg
+INFO:     [Medical Prediction Agent]: Patient ID: None
+INFO:     [Medical Prediction Agent]: Processing prediction request 844a437a-ed11-4e73-81fc-0fe4b2f81ef3
+INFO:__main__:Calling prediction API for file: sample_A1.jpg
+INFO:__main__:Successfully received PDF report (2048576 bytes)
+INFO:     [Medical Prediction Agent]: Successfully processed prediction 844a437a-ed11-4e73-81fc-0fe4b2f81ef3
+```
 
+### Network Error Example
+```
+ERROR:    [Medical Prediction Agent]: API error for prediction 844a437a-ed11-4e73-81fc-0fe4b2f81ef3: Network error: Cannot connect to host secretai-fetch.scrtlabs.com:23434 ssl:default [Connect call failed ('67.215.13.123', 23434)]
+ERROR:    [Medical Prediction Agent]: Unable to resolve destination endpoint for agent: agent1qf4h7lq9sn3ycmz7m4ednwctsv8gl4pv02zmkgzchwy87eft6uhjxrz549n
+```
+
+## Monitoring & Debugging
+
+### Agent Inspector
+
+Each agent provides an inspector URL for real-time monitoring:
+```
+https://agentverse.ai/inspect/?uri=http%3A//127.0.0.1%3A8000&address=<agent_address>
+```
+
+### Health Checks
+
+Check agent health programmatically:
 ```python
-# Health check includes:
-{
-    "status": "healthy|unhealthy",
-    "agent_name": "Medical Prediction Agent",
-    "timestamp": 1721030400,
-    "uptime_seconds": 3600
-}
+import asyncio
+from cli import health_check
+
+async def check_agent():
+    is_healthy = await health_check("agent1qwvhn4mmd6vraafm7yr9aqzsy3y96uzpas3w4wmutrr9nwgd0rsg6ncj5zx")
+    print(f"Agent healthy: {is_healthy}")
+
+asyncio.run(check_agent())
 ```
 
-### Health Check Criteria
+### Log Levels
 
-- Temporary directory writability
-- Required environment variables
-- API configuration validity
-
-### Logging
-
-Comprehensive logging at multiple levels:
-
-- **INFO**: Normal operations, request processing
-- **WARNING**: Non-critical issues, health check failures
-- **ERROR**: Processing errors, API failures
-- **DEBUG**: Detailed debugging information
-
-Log files are created in:
-- Agent: Console output with structured logging
-- Client: `medical_client.log` file
-
-## Security Considerations
-
-1. **API Token Security**: Store tokens in environment variables
-2. **File Validation**: Strict validation of uploaded files
-3. **Temporary File Cleanup**: Automatic cleanup prevents data leakage
-4. **Rate Limiting**: Prevents API abuse and DoS attacks
-5. **Input Sanitization**: Validation of all input parameters
-
-## Performance Optimization
-
-1. **Async Operations**: Non-blocking I/O for better throughput
-2. **Connection Pooling**: Efficient HTTP client connections
-3. **Memory Management**: Streaming file operations for large files
-4. **Caching**: Optional caching for frequently requested predictions
-5. **Timeout Management**: Configurable timeouts prevent hanging requests
-
-## Testing
-
-### Unit Tests
-
-```bash
-# Run all tests
-pytest
-
-# Run with coverage
-pytest --cov=medical_agent --cov-report=html
-```
-
-### Integration Tests
-
-```bash
-# Test with real API (requires valid token)
-python test_integration.py
-
-# Test health checks
-python medical_client.py --health-check
-```
-
-### Load Testing
-
-```bash
-# Send multiple requests
-for i in {1..10}; do
-    python medical_client.py test_images/sample_$i.jpg &
-done
-wait
-```
-
-## Deployment
-
-### Docker Deployment
-
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY . .
-RUN mkdir -p /tmp/medical_agent
-
-EXPOSE 8000
-CMD ["python", "medical_agent.py"]
-```
-
-### Kubernetes Deployment
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: medical-prediction-agent
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: medical-prediction-agent
-  template:
-    metadata:
-      labels:
-        app: medical-prediction-agent
-    spec:
-      containers:
-      - name: agent
-        image: medical-prediction-agent:latest
-        ports:
-        - containerPort: 8000
-        env:
-        - name: API_TOKEN
-          valueFrom:
-            secretKeyRef:
-              name: api-secret
-              key: token
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **"Agent not healthy" errors**:
-   - Check temp directory permissions
-   - Verify API configuration
-   - Check network connectivity
-
-2. **Timeout errors**:
-   - Increase `TIMEOUT_SECONDS`
-   - Check API endpoint availability
-   - Verify image file size
-
-3. **File processing errors**:
-   - Validate image format (jpg, png only)
-   - Check file size limits (50MB max)
-   - Ensure sufficient disk space
-
-4. **Rate limiting**:
-   - Check quota settings
-   - Reduce request frequency
-   - Monitor rate limit windows
-
-### Debug Mode
-
-Enable detailed logging:
+Set different log levels for debugging:
 ```bash
 export PYTHONPATH=.
 python -c "
@@ -314,62 +218,154 @@ exec(open('medical_agent.py').read())
 "
 ```
 
-## Extension Points
+## Error Handling
 
-### Custom Protocols
+### Common Error Scenarios
 
-Add new protocols for different medical analyses:
+1. **File Not Found**
+   ```
+   ❌ Error: Image file not found: path/to/image.jpg
+   ```
 
-```python
-# Custom protocol for X-ray analysis
-xray_protocol = QuotaProtocol(
-    storage_reference=agent.storage,
-    name="X-Ray Analysis Protocol",
-    version="1.0.0"
-)
+2. **Invalid File Format**
+   ```
+   ❌ Error: Unsupported file type: .gif. Allowed types: .jpg, .jpeg, .png
+   ```
 
-@xray_protocol.on_message(XRayRequest, replies={XRayResponse})
-async def handle_xray_analysis(ctx: Context, sender: str, msg: XRayRequest):
-    # Custom X-ray processing logic
-    pass
+3. **Network Connection Issues**
+   ```
+   ❌ Error: Network error: Cannot connect to host secretai-fetch.scrtlabs.com:23434
+   ```
+
+4. **Rate Limit Exceeded**
+   ```
+   ❌ Error: Rate limit exceeded. Please wait before sending more requests.
+   ```
+
+5. **API Authentication Error**
+   ```
+   ❌ Error: API request failed with status 401: Unauthorized
+   ```
+
+### Troubleshooting
+
+1. **Agent Not Starting**
+   - Check if port 8000 is available
+   - Verify environment variables are set
+   - Ensure temp directory is writable
+
+2. **Connection Refused**
+   - Verify agent address is correct
+   - Check firewall settings
+   - Ensure agent is running and healthy
+
+3. **API Timeouts**
+   - Increase timeout with `--timeout` parameter
+   - Check network connectivity to SecretAI endpoint
+   - Verify image file size (large images take longer)
+
+## Security Considerations
+
+### Authentication
+- API tokens are passed as Bearer tokens in HTTP headers
+- Tokens should be stored securely in environment variables
+- Never commit API tokens to version control
+
+### Data Privacy
+- All medical analysis is performed within SecretAI's confidential computing environment
+- Temporary files are automatically cleaned up after processing
+- No medical data is permanently stored by the agent
+
+### Network Security
+- All communications use HTTPS/TLS encryption
+- Rate limiting prevents abuse and DoS attacks
+- Input validation prevents malicious file uploads
+
+## Testing
+
+### Unit Tests
+```bash
+pytest tests/
 ```
 
-### Multiple API Endpoints
-
-Support different medical analysis services:
-
-```python
-API_ENDPOINTS = {
-    "breast_density": "https://api1.example.com/predict/breast-density",
-    "lung_cancer": "https://api2.example.com/predict/lung-cancer",
-    "skin_lesion": "https://api3.example.com/predict/skin-lesion"
-}
+### Integration Tests
+```bash
+# Test with real API (requires valid token)
+python tests/test_integration.py
 ```
 
-### Database Integration
+### Load Testing
+```bash
+# Send multiple concurrent requests
+for i in {1..5}; do
+    python cli.py test_images/sample_$i.jpg --agent-address <agent_address> &
+done
+wait
+```
 
-Store prediction history:
+## Project Structure
 
-```python
-import asyncpg
-
-async def store_prediction(prediction_id: str, patient_id: str, result: dict):
-    conn = await asyncpg.connect("postgresql://...")
-    await conn.execute(
-        "INSERT INTO predictions (id, patient_id, result, created_at) VALUES ($1, $2, $3, $4)",
-        prediction_id, patient_id, result, datetime.utcnow()
-    )
-    await conn.close()
+```
+secret-ai-fetch-agent/
+├── medical_agent.py          # Main agent server
+├── cli.py                    # CLI client interface
+├── medical_client.py         # Batch processing client
+├── models/
+│   ├── __init__.py
+│   └── medical_models.py     # Data models
+├── pyproject.toml           # Project configuration
+├── requirements.txt         # Python dependencies
+├── README.md               # This file
+├── ARCHITECTURE.md         # Architecture diagrams
+├── images/                 # Sample medical images
+│   ├── sample_A1.jpg
+│   ├── sample_B2.png
+│   └── chest_xray.jpg
+└── reports/               # Generated PDF reports
 ```
 
 ## Contributing
 
 1. Fork the repository
-2. Create feature branches
-3. Add comprehensive tests
-4. Follow code style guidelines
-5. Submit pull requests
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Development Setup
+
+1. Install development dependencies:
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
+
+2. Run pre-commit hooks:
+   ```bash
+   pre-commit install
+   ```
+
+3. Run tests before committing:
+   ```bash
+   pytest tests/ --cov=./ --cov-report=html
+   ```
 
 ## License
 
-This project is licensed under the MIT License. See LICENSE file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+- **Issues**: Report bugs and feature requests on GitHub Issues
+- **Documentation**: See [ARCHITECTURE.md](ARCHITECTURE.md) for technical details
+- **API Documentation**: SecretAI API documentation (contact SecretAI team)
+
+## Related Links
+
+- [uAgents Framework](https://github.com/fetchai/uAgents)
+- [AgentVerse Inspector](https://agentverse.ai/)
+- [SecretAI Platform](https://scrtlabs.com/)
+- [Secret Network](https://scrt.network/)
+
+---
+
+**Note**: This agent requires access to SecretAI's confidential computing platform. Contact the SecretAI team for API key, access and authentication tokens.
