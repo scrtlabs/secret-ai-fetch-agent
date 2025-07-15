@@ -29,6 +29,7 @@ from models.medical_models import (
 # Configuration
 AGENT_SEED = os.getenv("AGENT_SEED", "secretia-medical-prediction-agent")
 AGENT_NAME = os.getenv("AGENT_NAME", "Confidential Medical Prediction Agent (powered by SecretAI)")
+AGENT_NETWORK = os.getenv("AGENT_NETWORK", "testnet")
 API_ENDPOINT = os.getenv("API_ENDPOINT", "https://secretai-fetch-morai.scrtlabs.com:23434/predict/breast-density")
 API_TOKEN = os.getenv("API_TOKEN", "bWFzdGVyQHNjcnRsYWJzLmNvbTpTZWNyZXROZXR3b3JrTWFzdGVyS2V5X18yMDI1")
 AGENT_HOST = os.getenv("AGENT_HOST", "localhost")
@@ -52,6 +53,8 @@ agent = Agent(
     port=PORT,
     readme_path="docs/README.md",
     publish_agent_details=True,
+    enable_agent_inspector=True,
+    network=AGENT_NETWORK,
     endpoint=f"http://{AGENT_HOST}:{PORT}/submit",
 )
 
