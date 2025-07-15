@@ -49,7 +49,7 @@ class CLIClient:
             name="secretai-fetch-agent-cli",
             seed=f"cli-client-{int(time.time())}",
             port=PORT,
-            endpoint=f"http://localhost:{PORT}/submit"
+            endpoint=f"http://0.0.0.0:{PORT}/submit"
         )
         
         self._setup_handlers()

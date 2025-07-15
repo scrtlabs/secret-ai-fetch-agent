@@ -27,10 +27,11 @@ from models.medical_models import (
 )
 
 # Configuration
-AGENT_SEED = os.getenv("AGENT_SEED", "medical-prediction-agent-2025")
+AGENT_SEED = os.getenv("AGENT_SEED", f"medical-prediction-agent-{int(time.time())}")
 AGENT_NAME = os.getenv("AGENT_NAME", "Medical Prediction Agent")
 API_ENDPOINT = os.getenv("API_ENDPOINT", "https://secretai-fetch-morai.scrtlabs.com:23434/predict/breast-density")
 API_TOKEN = os.getenv("API_TOKEN", "bWFzdGVyQHNjcnRsYWJzLmNvbTpTZWNyZXROZXR3b3JrTWFzdGVyS2V5X18yMDI1")
+AGENT_HOST = os.getenv("AGENT_HOST", "localhost")
 PORT = int(os.getenv("PORT", "8000"))
 TEMP_DIR = os.getenv("TEMP_DIR", "/tmp/medical_agent")
 
@@ -49,7 +50,7 @@ agent = Agent(
     name=AGENT_NAME,
     seed=AGENT_SEED,
     port=PORT,
-    endpoint=f"http://localhost:{PORT}/submit",
+    endpoint=f"https://{AGENT_HOST}:{PORT}/submit",
 )
 
 # Track agent start time for health checks
