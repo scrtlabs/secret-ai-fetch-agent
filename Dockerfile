@@ -37,6 +37,7 @@ RUN poetry config virtualenvs.create false && \
 # Copy the application code
 COPY models/ models/
 COPY medical_agent.py .
+COPY docs/ docs/
 
 # Create necessary directories
 RUN mkdir -p /tmp/medical_agent /app/reports

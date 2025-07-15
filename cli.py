@@ -26,6 +26,7 @@ from models.medical_models import (
 AGENT_SEED = os.getenv("AGENT_SEED", f"medical-client-{int(time.time())}")
 AGENT_NAME = os.getenv("AGENT_NAME", "Medical Prediction Agent")
 PORT = int(os.getenv("PORT", "8008"))
+CLIENT_HOST = os.getenv("CLIENT_HOST", "localhost")
 
 
 class CLIClient:
@@ -49,7 +50,7 @@ class CLIClient:
             name="secretai-fetch-agent-cli",
             seed=f"cli-client-{int(time.time())}",
             port=PORT,
-            endpoint=f"http://0.0.0.0:{PORT}/submit"
+            endpoint=f"http://{CLIENT_HOST}:{PORT}/submit"
         )
         
         self._setup_handlers()
