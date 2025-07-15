@@ -29,7 +29,7 @@ from models.medical_models import (
 # Configuration
 AGENT_SEED = os.getenv("AGENT_SEED", "medical-prediction-agent-2025")
 AGENT_NAME = os.getenv("AGENT_NAME", "Medical Prediction Agent")
-API_ENDPOINT = os.getenv("API_ENDPOINT", "https://secretai-fetch.scrtlabs.com:23434/predict/breast-density")
+API_ENDPOINT = os.getenv("API_ENDPOINT", "https://secretai-fetch-morai.scrtlabs.com:23434/predict/breast-density")
 API_TOKEN = os.getenv("API_TOKEN", "bWFzdGVyQHNjcnRsYWJzLmNvbTpTZWNyZXROZXR3b3JrTWFzdGVyS2V5X18yMDI1")
 PORT = int(os.getenv("PORT", "8000"))
 TEMP_DIR = os.getenv("TEMP_DIR", "/tmp/medical_agent")
