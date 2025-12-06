@@ -83,7 +83,7 @@ dependencies = [
     "typing_extensions==4.14.1",
     "uagents==0.22.5",
     "uagents-core==0.3.4",
-    "urllib3==2.5.0",
+    "urllib3==2.6.0",
     "uvicorn==0.35.0",
     "virtualenv==20.31.2",
     "wheel==0.45.1",
